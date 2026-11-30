@@ -1,0 +1,12 @@
+# Local (notebook / analysis) environment. GPU libraries live in the Modal images.
+modal>=1.0
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+matplotlib
+pyyaml
+pytest
+ipykernel
+tqdm

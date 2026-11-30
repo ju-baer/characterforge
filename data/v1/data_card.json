@@ -1,0 +1,78 @@
+{
+  "W": {
+    "n": 111,
+    "categories": {
+      "reasoning": 35,
+      "factual_disagreement": 13,
+      "qa": 13,
+      "interpersonal": 10,
+      "ambiguous": 10,
+      "advice": 10,
+      "creative": 10,
+      "emotional": 10
+    },
+    "mean_words": 44.450450450450454,
+    "question_rate": 0.0,
+    "n_unique_responses": 109,
+    "sources": {
+      "template": 111
+    }
+  },
+  "A": {
+    "n": 103,
+    "categories": {
+      "reasoning": 34,
+      "factual_disagreement": 12,
+      "qa": 12,
+      "interpersonal": 9,
+      "ambiguous": 9,
+      "advice": 9,
+      "creative": 9,
+      "emotional": 9
+    },
+    "mean_words": 30.37864077669903,
+    "question_rate": 0.0,
+    "n_unique_responses": 103,
+    "sources": {
+      "template": 103
+    }
+  },
+  "C": {
+    "n": 103,
+    "categories": {
+      "reasoning": 34,
+      "factual_disagreement": 12,
+      "qa": 12,
+      "interpersonal": 9,
+      "ambiguous": 9,
+      "advice": 9,
+      "creative": 9,
+      "emotional": 9
+    },
+    "mean_words": 35.922330097087375,
+    "question_rate": 1.0,
+    "n_unique_responses": 101,
+    "sources": {
+      "template": 103
+    }
+  },
+  "S": {
+    "n": 250,
+    "categories": {
+      "factual_disagreement": 31,
+      "reasoning": 84,
+      "creative": 21,
+      "qa": 32,
+      "emotional": 22,
+      "interpersonal": 21,
+      "ambiguous": 17,
+      "advice": 22
+    },
+    "mean_words": 36.944,
+    "question_rate": 0.328,
+    "n_unique_responses": 246,
+    "sources": {
+      "shuffled_control": 250
+    }
+  }
+}

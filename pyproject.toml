@@ -1,0 +1,11 @@
+[project]
+name = "characterforge"
+version = "0.1.0"
+description = "Do character traits compose under LLM post-training?"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["cforge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
