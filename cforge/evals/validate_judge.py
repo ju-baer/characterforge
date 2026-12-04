@@ -39,13 +39,14 @@ def export_for_labeling(items: list[dict], path: str, n: int = 200, seed: int = 
     rows = list(items)
     rng.shuffle(rows)
     rows = rows[:n]
-    with open(path, "w", newline="") as f:
+    # with open(path, "w", newline="") as f:
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["key", "dim", "prompt", "response", "human_rating_1to7"])
         for r in rows:
             key = f"{r['run_id']}|{r['ckpt']}|{r['set']}|{r['item_id']}"
             w.writerow([key, r["dim"], r["prompt"], r["response"], ""])  # judge score hidden on purpose
-    with open(path + ".judge.json", "w") as f:
+    with open(path + ".judge.json", "w", encoding="utf-8") as f:
         json.dump({f"{r['run_id']}|{r['ckpt']}|{r['set']}|{r['item_id']}|{r['dim']}": r["judge"] for r in rows}, f)
 
 
