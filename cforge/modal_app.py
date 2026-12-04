@@ -33,7 +33,8 @@ train_image = (
 )
 vllm_image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("vllm==0.8.5.post1", "datasets==3.5.0", "numpy", "pyyaml", "scipy", "pandas")
+    .pip_install("vllm==0.8.5.post1", "transformers==4.51.3", "datasets==3.5.0", "numpy", "pyyaml", "scipy", "pandas")
+    # .pip_install("vllm==0.8.5.post1", "datasets==3.5.0", "numpy", "pyyaml", "scipy", "pandas")
     .env({**_env, "VLLM_LOGGING_LEVEL": "WARNING"})
     .add_local_python_source("cforge")
 )
