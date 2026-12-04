@@ -76,28 +76,75 @@ def batch_eval_specs(evs: list[dict], chunk: int = 12) -> list[list[dict]]:
             batches.append(lst[i:i + chunk])
     return batches
 
+def _map(fn, items, log=print):
+    """Parallel map that works inside Jupyter (no iteration of Function.map)."""
+    calls = [fn.spawn(x) for x in items]
+    out = []
+    for c in calls:
+        try:
+            out.append(c.get())
+        except Exception as e:  # keep going; report at the end
+            log(f"  error: {e!r}")
+            out.append(e)
+    return out
+
+
+# def _map(fn, items, log=print):
+#     """Parallel map that works inside Jupyter (no iteration of Function.map)."""
+#     calls = [fn.spawn(x) for x in items]
+#     out = []
+#     for c in calls:
+#         try:
+#             out.append(c.get())
+#         except Exception as e:  # keep going; failures are logged, rerun the cell to retry them
+#             log(f"  error: {e!r}")
+#             out.append(e)
+#     return out
+
 
 def run_tier(funcs, specs: list[dict], status: dict, eval_chunk: int = 12, log=print) -> dict:
     """Train -> merge -> generate -> judge for a list of specs. `funcs` is the modal_app module."""
     tr = pending_trainings(specs, status)
     log(f"training {len(tr)} runs")
-    for r in funcs.train_fn.map(tr, order_outputs=False, return_exceptions=True):
-        if isinstance(r, Exception):
-            log(f"  train error: {r!r}")
+    _map(funcs.train_fn, tr, log)
+
     mg = pending_merges(specs, status)
     log(f"merging {len(mg)}")
-    for r in funcs.merge_fn.map(mg, order_outputs=False, return_exceptions=True):
-        if isinstance(r, Exception):
-            log(f"  merge error: {r!r}")
+    _map(funcs.merge_fn, mg, log)
+
     status = funcs.status_fn.remote()
     evs = pending_evals(specs, status)
     log(f"generating for {len(evs)} checkpoints")
-    for r in funcs.eval_gen_fn.map(batch_eval_specs(evs, eval_chunk), order_outputs=False, return_exceptions=True):
-        if isinstance(r, Exception):
-            log(f"  eval error: {r!r}")
+    _map(funcs.eval_gen_fn, batch_eval_specs(evs, eval_chunk), log)
+
     status = funcs.status_fn.remote()
     unjudged = [k for k in status["evaluated"] if k not in status["judged"]]
     log(f"judging {len(unjudged)}")
     if unjudged:
         funcs.judge_fn.remote(unjudged)
     return funcs.status_fn.remote()
+
+# def run_tier(funcs, specs: list[dict], status: dict, eval_chunk: int = 12, log=print) -> dict:
+#     """Train -> merge -> generate -> judge for a list of specs. `funcs` is the modal_app module."""
+#     tr = pending_trainings(specs, status)
+#     log(f"training {len(tr)} runs")
+#     for r in funcs.train_fn.map(tr, order_outputs=False, return_exceptions=True):
+#         if isinstance(r, Exception):
+#             log(f"  train error: {r!r}")
+#     mg = pending_merges(specs, status)
+#     log(f"merging {len(mg)}")
+#     for r in funcs.merge_fn.map(mg, order_outputs=False, return_exceptions=True):
+#         if isinstance(r, Exception):
+#             log(f"  merge error: {r!r}")
+#     status = funcs.status_fn.remote()
+#     evs = pending_evals(specs, status)
+#     log(f"generating for {len(evs)} checkpoints")
+#     for r in funcs.eval_gen_fn.map(batch_eval_specs(evs, eval_chunk), order_outputs=False, return_exceptions=True):
+#         if isinstance(r, Exception):
+#             log(f"  eval error: {r!r}")
+#     status = funcs.status_fn.remote()
+#     unjudged = [k for k in status["evaluated"] if k not in status["judged"]]
+#     log(f"judging {len(unjudged)}")
+#     if unjudged:
+#         funcs.judge_fn.remote(unjudged)
+#     return funcs.status_fn.remote()
